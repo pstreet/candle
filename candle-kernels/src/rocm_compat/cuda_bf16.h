@@ -40,3 +40,14 @@ __device__ inline __nv_bfloat16 __uint2bfloat16_rn(unsigned int v) {
 __device__ inline __nv_bfloat162 __floats2bfloat162_rn(float x, float y) {
   return __nv_bfloat162{__float2bfloat16_rn(x), __float2bfloat16_rn(y)};
 }
+
+#include "atomic16.h"
+#if CANDLE_ROCM_NEEDS_ATOMIC16
+__device__ inline __nv_bfloat16 atomicAdd(__nv_bfloat16* address, __nv_bfloat16 val) {
+  return __ushort_as_bfloat16(candle_atomic_update16(
+      reinterpret_cast<unsigned short*>(address), [val](unsigned short bits) {
+        const float sum = __bfloat162float(__ushort_as_bfloat16(bits)) + __bfloat162float(val);
+        return __bfloat16_as_ushort(__float2bfloat16(sum));
+      }));
+}
+#endif

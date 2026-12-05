@@ -1,0 +1,12 @@
+// Shim for libcu++'s <cuda/std/limits>, which ROCm releases without libhipcxx lack.
+// The kernels only take integer limits; std::numeric_limits members are constexpr,
+// so clang also accepts them in device code.
+#pragma once
+
+#include <limits>
+
+namespace cuda {
+namespace std {
+using ::std::numeric_limits;
+}  // namespace std
+}  // namespace cuda
