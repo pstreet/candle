@@ -115,6 +115,7 @@ impl QMetalStorage {
                 let vec: Vec<crate::quantized::BlockQ8K> = read_to_vec(&buffer, block_len);
                 crate::quantized::BlockQ8K::to_float(&vec, &mut out);
             }
+            dtype => crate::bail!("{dtype:?} has no Metal storage: uploads refuse the i-quants"),
         }
 
         let buffer = self
@@ -497,6 +498,7 @@ impl From<GgmlDType> for candle_metal_kernels::GgmlDType {
             GgmlDType::F16 => candle_metal_kernels::GgmlDType::F16,
             GgmlDType::F32 => candle_metal_kernels::GgmlDType::F32,
             GgmlDType::BF16 => candle_metal_kernels::GgmlDType::BF16,
+            dtype => unreachable!("{dtype:?} has no Metal storage: uploads refuse the i-quants"),
         }
     }
 }
