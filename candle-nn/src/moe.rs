@@ -151,7 +151,7 @@ pub fn moe_gemm(
     }
 }
 
-#[cfg(not(any(feature = "cuda", feature = "rocm")))]
+#[cfg(not(feature = "cuda"))]
 pub fn moe_gemm(
     _: &Tensor,
     _: &Tensor,
@@ -349,7 +349,7 @@ pub fn moe_gemm_gguf(
     }
 }
 
-#[cfg(not(any(feature = "cuda", feature = "rocm")))]
+#[cfg(not(feature = "cuda"))]
 #[allow(clippy::too_many_arguments)]
 pub fn moe_gemm_gguf(
     _: &Tensor,
