@@ -918,6 +918,20 @@ impl QTensor {
         }
     }
 
+    /// BF16 dequantization, through the GPU kernel when the weights live on a HIP device.
+    pub fn dequantize_bf16(&self, device: &Device) -> Result<Tensor> {
+        match &self.storage {
+            #[cfg(feature = "rocm")]
+            QStorage::Hip(s) => {
+                let s = s.dequantize_bf16(self.shape.elem_count())?;
+                let none = crate::op::BackpropOp::none();
+                crate::tensor::from_storage(Storage::Hip(s), self.shape.clone(), none, false)
+                    .to_device(device)
+            }
+            _ => self.dequantize(device)?.to_dtype(crate::DType::BF16),
+        }
+    }
+
     pub fn embedding(&self, ids: &Tensor) -> Result<Tensor> {
         let (rows, hidden) = self.shape.dims2()?;
         if !hidden.is_multiple_of(self.dtype().block_size()) {
